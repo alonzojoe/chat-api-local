@@ -1,8 +1,8 @@
 # Configure AWS: add **AWS_DEPLOY_ROLE_ARN** as a repository *Variable* (Settings → Secrets and
-# variables → Actions → Variables) **or** *Secret* with the IAM role ARN from unicare_zone
-# `infra/github-actions` output `github_actions_ecr_role_arn`.
+# variables → Actions → Variables) **or** *Secret* with the IAM role ARN that has OIDC trust
+# for this repo and ECR push permissions.
 #
-# The trust policy allows `repo:<github_org>/<github_repo>:*` — must match this repo (e.g. alonzojoe/chat-api).
+# The trust policy allows `repo:<github_org>/<github_repo>:*` — must match this repo (e.g. alonzojoe/chat-api-local).
 
 name: Test and push to ECR
 
@@ -18,7 +18,7 @@ permissions:
 
 env:
   AWS_REGION: eu-central-1
-  ECR_REPOSITORY: unicare/chat-api
+  ECR_REPOSITORY: chat-api-local
 
 jobs:
   test:

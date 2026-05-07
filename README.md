@@ -1,4 +1,4 @@
-# chat-api (prototype)
+# chat-api-local (prototype)
 
 Prototype 1:1 **conversation chat** (client ↔ therapist) with **files**.
 
@@ -9,20 +9,20 @@ Prototype 1:1 **conversation chat** (client ↔ therapist) with **files**.
 
 ## Production (Unicare / AWS App Runner)
 
-Unicare Terraform provisions **Amazon DocumentDB** and stores **`MONGO_URI`** in Secrets Manager; App Runner injects it (with **`MONGO_TLS_CA_FILE`** for TLS). See the **`unicare-zone`** repo (`infra/documentdb`, `infra/chat-api`). CI pushes the image to **ECR** `unicare/chat-api` in **`eu-central-1`** (see `deploy-ecr.yml`).
+Provision **Amazon DocumentDB** and store **`MONGO_URI`** in Secrets Manager; App Runner injects it (with **`MONGO_TLS_CA_FILE`** for TLS). CI pushes the image to **ECR** `chat-api-local` in **`eu-central-1`** (see `deploy-ecr.yml`).
 
 ### GitHub Actions → ECR (OIDC)
 
 If the workflow fails with **“Credentials could not be loaded”**:
 
-1. **Set the role ARN** — In GitHub: **Settings → Secrets and variables → Actions**. Under **Variables** (or **Secrets**), add **`AWS_DEPLOY_ROLE_ARN`** = the value of Terraform output **`github_actions_ecr_role_arn`** from `unicare_zone/infra/github-actions` (for example `arn:aws:iam::ACCOUNT:role/github-actions-unicare-chat-api-ecr`). An **empty** value causes that error.
-2. **Repo must match Terraform** — `unicare_zone/projects.yaml` must use **`github_org` / `github_repo`** that match this repository (e.g. `alonzojoe` / `chat-api`). Re-apply **`infra/github-actions`** after changing them.
+1. **Set the role ARN** — In GitHub: **Settings → Secrets and variables → Actions**. Under **Variables** (or **Secrets**), add **`AWS_DEPLOY_ROLE_ARN`** = the IAM role ARN with OIDC trust for this repo (for example `arn:aws:iam::ACCOUNT:role/github-actions-chat-api-local-ecr`). An **empty** value causes that error.
+2. **Repo must match the IAM trust policy** — the role's trust policy must allow `repo:alonzojoe/chat-api-local:*` (matching this repo's `github_org` / `github_repo`).
 3. **OIDC permission** — The workflow sets top-level **`permissions: id-token: write`**. Do not override this in org-level workflow policies to **`read-all`** only, or OIDC tokens will not be issued.
 
 ## Folder structure
 
 ```
-chat-api/
+chat-api-local/
   src/
     config/
       env.js
